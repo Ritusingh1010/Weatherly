@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weatherly | Weather Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="/">
+                <span class="brand-icon">☁</span>
+                <span>weatherly<span class="brand-dot">.</span></span>
+            </a>
+            <span class="topbar-label">YOUR PERSONAL WEATHER</span>
+        </header>
+
+        <main>
+            <section class="welcome-row">
+                <div>
+                    <p class="eyebrow">WEATHER DASHBOARD</p>
+                    <h1>Good day<span class="heading-dot">.</span></h1>
+                    <p class="welcome-subtitle">Here's what's happening with the weather.</p>
+                </div>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    LIVE WEATHER
+                </div>
+            </section>
+
+            <section class="search-panel">
+                <form id="weatherForm" class="search-form">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        type="text"
+                        id="cityInput"
+                        placeholder="Search city..."
+                        aria-label="Search city"
+                        required
+                    >
+                    <button type="submit" class="search-button">Search</button>
+                </form>
+                <button type="button" id="locationBtn" class="location-button">
+                    <span>⌖</span> Use my location
+                </button>
+            </section>
+
+            <p id="statusMessage" class="status-message" aria-live="polite"></p>
+
+            <section class="main-grid">
+                <article class="current-card glass-card">
+                    <div class="card-topline">
+                        <span class="card-label">CURRENT WEATHER</span>
+                        <span class="weather-live-tag">● LIVE</span>
+                    </div>
+
+                    <div class="current-main">
+                        <div class="current-info">
+                            <p class="muted-label">WEATHER IN</p>
+                            <h2 id="cityName">Lucknow, India</h2>
+                            <p id="date" class="date-text">Loading date...</p>
+                            <p id="currentTime" class="clock-text">Loading time...</p>
+                        </div>
+                        <div class="main-weather-icon" id="weatherIcon">☀️</div>
+                    </div>
+
+                    <div class="temperature-row">
+                        <h2 id="temperature">--°</h2>
+                        <div>
+                            <p id="weatherDescription" class="weather-description">Loading...</p>
+                            <p class="feels-like-label">Live conditions</p>
+                        </div>
+                    </div>
+
+                    <div class="weather-stats">
+                        <div class="stat-item">
+                            <span class="stat-icon">💧</span>
+                            <div>
+                                <p>Humidity</p>
+                                <h3 id="humidity">--%</h3>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">💨</span>
+                            <div>
+                                <p>Wind speed</p>
+                                <h3 id="wind">--</h3>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="side-card glass-card">
+                    <div class="card-topline">
+                        <span class="card-label">SUN CYCLE</span>
+                        <span class="sun-cycle-icon">◒</span>
+                    </div>
+                    <p class="side-card-heading">Sunrise & sunset</p>
+                    <p class="side-card-description">Your daylight timings</p>
+
+                    <div class="sun-time-row">
+                        <div class="sun-illustration sunrise-art">🌅</div>
+                        <div>
+                            <p>Sunrise</p>
+                            <h3 id="sunrise">--:--</h3>
+                        </div>
+                    </div>
+                    <div class="sun-divider"></div>
+                    <div class="sun-time-row">
+                        <div class="sun-illustration sunset-art">🌇</div>
+                        <div>
+                            <p>Sunset</p>
+                            <h3 id="sunset">--:--</h3>
+                        </div>
+                    </div>
+                    <div class="daylight-note">Make the most of your day.</div>
+                </article>
+            </section>
+
+            <section class="forecast-section glass-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">THE NEXT FEW HOURS</p>
+                        <h2>Upcoming forecast</h2>
+                    </div>
+                    <span class="section-symbol">◷</span>
+                </div>
+                <div id="hourlyContainer" class="hourly-container">
+                    <p class="loading-text">Loading upcoming forecast...</p>
+                </div>
+            </section>
+
+            <section class="forecast-section glass-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PLAN AHEAD</p>
+                        <h2>5-day forecast</h2>
+                    </div>
+                    <span class="section-symbol">▦</span>
+                </div>
+                <div id="forecastContainer" class="forecast-container">
+                    <p class="loading-text">Loading 5-day forecast...</p>
+                </div>
+            </section>
+            <!-- Favourite Cities Section -->
+<section class="favorites-section">
+    <div class="favorites-heading">
+        <h2>⭐ Favourite Cities</h2>
+        <p>Your saved weather locations</p>
+    </div>
+
+    <div class="favorites-input">
+        <input
+            type="text"
+            id="favoriteCityInput"
+            placeholder="Enter city name..."
+        >
+        <button type="button" id="addFavoriteBtn">
+            + Add City
+        </button>
+    </div>
+
+    <div id="favoritesContainer" class="favorites-container"></div>
+</section>
+<!-- Air Quality Section -->
+<section class="aqi-section">
+    <div class="aqi-heading">
+        <h2>🌿 Air Quality Index</h2>
+        <p>Check the air quality in your city</p>
+    </div>
+
+    <div class="aqi-card">
+        <div class="aqi-main">
+            <div>
+                <p class="aqi-label">Current AQI</p>
+                <h2 id="aqiValue">--</h2>
+                <p id="aqiStatus">Waiting for data...</p>
+            </div>
+            <div class="aqi-icon">🌍</div>
+        </div>
+
+        <div class="aqi-details">
+            <div class="aqi-detail">
+                <span>PM2.5</span>
+                <strong id="pm25Value">--</strong>
+            </div>
+
+            <div class="aqi-detail">
+                <span>PM10</span>
+                <strong id="pm10Value">--</strong>
+            </div>
+
+            <div class="aqi-detail">
+                <span>NO₂</span>
+                <strong id="no2Value">--</strong>
+            </div>
+
+            <div class="aqi-detail">
+                <span>O₃</span>
+                <strong id="o3Value">--</strong>
+            </div>
+        </div>
+
+        <p id="aqiMessage">Search a city to check its air quality.</p>
+    </div>
+</section>
+
+<!-- Advanced Weather Details -->
+<section class="advanced-section">
+
+    <div class="advanced-heading">
+        <h2>🌤️ Advanced Weather Details</h2>
+        <p>More information about your city's weather</p>
+    </div>
+
+    <div class="advanced-grid">
+
+        <div class="advanced-card">
+            <span class="advanced-icon">☀️</span>
+            <p>UV Index</p>
+            <h3 id="uvValue">--</h3>
+        </div>
+
+        <div class="advanced-card">
+            <span class="advanced-icon">👁️</span>
+            <p>Visibility</p>
+            <h3 id="visibilityValue">--</h3>
+        </div>
+
+        <div class="advanced-card">
+            <span class="advanced-icon">🌡️</span>
+            <p>Pressure</p>
+            <h3 id="pressureValue">--</h3>
+        </div>
+
+        <div class="advanced-card">
+            <span class="advanced-icon">☁️</span>
+            <p>Cloud Coverage</p>
+            <h3 id="cloudValue">--</h3>
+        </div>
+
+    </div>
+
+    <p id="advancedMessage">
+        Search a city to see advanced weather details.
+    </p>
+
+</section>
+
+<!-- Weather Graph Section -->
+<section class="graphs-section">
+
+    <div class="graphs-heading">
+        <h2>📊 Weather Trends</h2>
+        <p>Track temperature changes throughout the day</p>
+    </div>
+
+    <div class="graph-card">
+        <h3>🌡️ Hourly Temperature</h3>
+        <canvas id="hourlyTemperatureChart"></canvas>
+        <p id="hourlyChartMessage">
+            Search a city to view its hourly temperature.
+        </p>
+    </div>
+
+</section>
+
+<!-- 5 Day Temperature Forecast Graph -->
+
+<section class="graphs-section">
+
+    <div class="graph-card">
+
+        <h3>📅 5-Day Temperature Forecast</h3>
+
+        <canvas id="fiveDayTemperatureChart"></canvas>
+
+        <p id="fiveDayChartMessage">
+            Search a city to view its 5-day temperature forecast.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Humidity Forecast Graph -->
+
+<section class="graphs-section">
+
+    <div class="graph-card">
+
+        <h3>💧 5-Day Humidity Forecast</h3>
+
+        <canvas id="humidityChart"></canvas>
+
+        <p id="humidityChartMessage">
+            Search a city to view its humidity forecast.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- Weather Comparison Section -->
+
+<section class="comparison-section">
+
+    <div class="comparison-heading">
+        <h2>🌍 Compare Two Cities</h2>
+        <p>Compare weather conditions between two cities</p>
+    </div>
+
+    <div class="comparison-inputs">
+
+        <input
+            type="text"
+            id="cityOne"
+            placeholder="Enter first city..."
+        >
+
+        <span class="vs-text">VS</span>
+
+        <input
+            type="text"
+            id="cityTwo"
+            placeholder="Enter second city..."
+        >
+
+    </div>
+
+    <button type="button" id="compareCitiesBtn">
+        Compare Weather
+    </button>
+
+    <div id="comparisonResult" class="comparison-result"></div>
+
+    <p id="comparisonMessage">
+        Enter two cities to compare their weather.
+    </p>
+
+</section>
+
+<!-- Weather Alerts Section -->
+
+<section class="alerts-section">
+
+    <div class="alerts-heading">
+        <h2>🔔 Weather Alerts</h2>
+        <p>Stay informed about current weather conditions</p>
+    </div>
+
+    <div id="weatherAlertsContainer" class="weather-alerts-container">
+        <p id="weatherAlertsMessage">
+            Search a city to check weather alerts.
+        </p>
+    </div>
+
+</section>
+
+        </main>
+
+        <footer class="footer">
+            <p>Made with <span>♥</span> using Python & Flask</p>
+            <p class="footer-brand">WEATHERLY © 2026</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</body>
+</html>
